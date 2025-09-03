@@ -1,0 +1,248 @@
+Document Scanner & Enhancement App - Product Requirements Document
+<PRD>
+Technical Architecture
+System Components
+
+Input Layer
+
+WhatsApp Share Intent handler (Android Intent.ACTION_SEND)
+
+Gallery image import only (camera removed in Phase 1)
+
+Auto Edge Detection
+
+Google ML Kit Document Scanner API (primary, Phase 1)
+
+Auto-crop applied immediately after image selection
+
+Manual corner adjustment available by dragging detected edges
+
+Image Enhancement Pipeline
+
+(Phase 2 onwards) OpenCV adaptive thresholding (binarization)
+
+Morphological operations to remove noise dots
+
+Background subtraction to eliminate gray/dark empty areas
+
+A4 Canvas Generator
+
+After cropping, show A4 canvas screen
+
+User can place the cropped image freely anywhere on the A4 sheet
+
+White margin padding
+
+Interactive Placement Layer
+
+User can drag, resize, and rotate cropped document on the white A4 canvas
+
+Touch + pinch gestures supported for intuitive control
+
+PDF Export Engine
+
+Android PdfDocument API for basic generation
+
+iText (optional) for multi-page PDFs and compression
+
+Export via Android Share Sheet only (no forced local save)
+
+Output Layer
+
+Share directly via Android Share Sheet (WhatsApp, email, cloud, etc.)
+
+Optional local save (only if triggered by user)
+
+User Interface Layer
+
+Minimal, elderly-friendly design
+
+No home screen buttons → app opens directly to gallery picker
+
+Step-by-step guided flow (Import → Auto-Crop → Adjust Edges → A4 Placement → Export/Share)
+
+Large, clearly labeled actions (Next, Adjust, Export)
+
+Data Models
+
+Document Model
+
+{
+  "id": "uuid",
+  "source": "whatsapp|gallery",
+  "createdAt": "ISO-8601 timestamp",
+  "enhancementApplied": ["autoCrop"],
+  "canvasPlacement": {
+    "x": 120,
+    "y": 340,
+    "scale": 0.9,
+    "rotation": 0
+  },
+  "pdfPath": null,
+  "status": "pending|processed"
+}
+
+
+Enhancement Config Model
+
+{
+  "thresholdMode": "adaptive|otsu",
+  "noiseRemoval": true,
+  "backgroundRemoval": true,
+  "contrastBoost": true,
+  "allowFreePlacement": true
+}
+
+APIs and Integrations
+
+Google ML Kit Document Scanner – edge detection, auto-crop, perspective correction (Phase 1)
+
+OpenCV Android SDK – optional, Phase 2 onward
+
+Android PdfDocument API – PDF generation
+
+Android Storage Access Framework – optional saving and sharing
+
+Infrastructure Requirements
+
+Mobile Stack: Kotlin + Android Studio (native)
+
+Android minSdk: 24 (Nougat) for wide device coverage
+
+Dependencies:
+
+ML Kit Vision SDK (mandatory)
+
+OpenCV Android SDK (optional, later phases)
+
+iText (optional for advanced PDFs)
+
+Initial Project Setup
+
+Project created using latest Android Studio template
+
+Contains basic ViewActivity with Kotlin code as the starting point
+
+Android Gradle build system already configured
+
+Development Roadmap
+
+Phase 1: MVP (Strict Workflow)
+
+WhatsApp Share Intent → open app with selected image
+
+App launch → opens Gallery Picker directly (camera removed)
+
+User selects image → Next button → ML Kit auto-crop
+
+Show cropped image with detected edges → allow manual corner adjustment
+
+User clicks Next → A4 canvas with cropped image placement
+
+Export button → generate single-page PDF → share via Android Share Sheet (no forced save)
+
+Minimal UI with large, easy buttons for elderly users
+
+Implementation starts from the basic ViewActivity Kotlin template created by Android Studio
+
+Phase 2: Image Enhancement
+
+Add adaptive thresholding (scanner-like B/W output)
+
+Noise removal + background cleanup
+
+Add contrast/brightness adjustment toggle
+
+Phase 3: Multi-Page PDF
+
+Support multiple images in one session
+
+Merge into single PDF
+
+Add PDF compression (reduce size for email/printing)
+
+Phase 4: Advanced Features
+
+OCR (searchable PDFs via ML Kit or Tesseract)
+
+Cloud backup (Google Drive/Dropbox)
+
+Batch scanning
+
+Logical Dependency Chain
+
+Foundation Layer
+
+WhatsApp Share Intent integration
+
+Gallery import (camera removed)
+
+Auto-crop (ML Kit)
+
+Core Processing Layer
+
+Cropped image preview with adjustable corners
+
+A4 canvas placement (free drag/resize/rotate)
+
+Basic PDF export → direct share
+
+Enhancement Layer (Phase 2 onward)
+
+OpenCV adaptive threshold + noise removal
+
+Export clean, print-optimized PDFs
+
+Expansion Layer
+
+Multi-page support
+
+Compression + OCR
+
+Cloud backup
+
+Risks and Mitigations
+
+ML Kit Limitations
+
+Risk: May fail on poor-quality images
+
+Mitigation: Manual corner adjustment available in Phase 1
+
+Performance on Low-End Devices
+
+Risk: OpenCV may lag on older devices
+
+Mitigation: Keep Phase 1 lightweight (ML Kit only)
+
+PDF Size/Quality Tradeoff
+
+Risk: Large PDFs may be hard to share
+
+Mitigation: Add compression in Phase 3
+
+MVP Scope Creep
+
+Risk: Too many features before release
+
+Mitigation: Strict MVP workflow = “WhatsApp/Gallery → Auto Crop → Adjust Edges → A4 Placement → PDF Export → Share”
+
+Appendix
+
+Print shops prioritize ink saving → handled in Phase 2 (binarization + cleanup)
+
+Government IDs often have logos, stamps → must preserve detail while cleaning background
+
+ML Kit achieves >90% accuracy in edge detection for real-world docs
+
+Elderly-friendly UI design critical: guided steps, minimal clicks
+
+Technical Specs
+
+ML Kit API: com.google.mlkit:document-scanner
+
+OpenCV: org.opencv:opencv-android (future)
+
+PDF Export: Android PdfDocument
+
+</PRD>

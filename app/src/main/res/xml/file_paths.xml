@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- External files directory -->
+    <external-files-path name="shared_images" path="shared_images/" />
+    
+    <!-- Cache directory for temporary files -->
+    <cache-path name="temp_images" path="temp/" />
+    <!-- Internal cache root and PDFs directory for sharing exports -->
+    <cache-path name="cache_root" path="." />
+    <cache-path name="pdfs" path="pdfs/" />
+    
+    <!-- External cache directory -->
+    <external-cache-path name="external_cache" path="." />
+    
+    <!-- Scanned images directory -->
+    <external-cache-path name="scanned_images" path="scanned_images/" />
+</paths>

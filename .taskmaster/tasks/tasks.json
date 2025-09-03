@@ -1,0 +1,314 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Initialize Android Studio Project and Configure Dependencies",
+        "description": "Set up the Android Studio project using the latest template, configure Kotlin, and add all required dependencies for ML Kit Document Scanner, PDF export, and future enhancements. Ensure all permissions and intent filters are configured for gallery access, WhatsApp sharing, and ML Kit functionality.",
+        "status": "done",
+        "dependencies": [],
+        "priority": "high",
+        "details": "Create a new Android Studio project (minSdk 24, Kotlin). Add dependencies in gradle/libs.versions.toml: 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1' for ML Kit (active), and future dependencies for OpenCV ('org.opencv:opencv-android:4.8.0') and iText ('com.itextpdf:itext7-core:8.0.2') as commented out for later phases. Update app/build.gradle.kts to include the ML Kit dependency. Enhance AndroidManifest.xml with the following permissions: READ_EXTERNAL_STORAGE (gallery access), WRITE_EXTERNAL_STORAGE (maxSdkVersion 28), INTERNET (ML Kit), and CAMERA (optional). Register an intent filter for ACTION_SEND with image/* MIME type to support receiving shared images (e.g., from WhatsApp). Ensure Google's Maven repository is included and Gradle 8+ is used for compatibility.",
+        "testStrategy": "Build and run the project. Validate that all dependencies resolve, the app launches to a blank activity, and the manifest includes the required permissions and intent filter for image sharing. Confirm that the build is successful with no errors.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add ML Kit and Future Dependencies to Project",
+            "description": "Add 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1' to gradle/libs.versions.toml and app/build.gradle.kts. Add commented-out entries for OpenCV (4.8.0) and iText (8.0.2) for future use.",
+            "status": "done",
+            "dependencies": [],
+            "details": "",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Configure AndroidManifest.xml Permissions and Intent Filter",
+            "description": "Add READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE (maxSdkVersion 28), INTERNET, and CAMERA permissions. Register an intent filter for ACTION_SEND with image/* MIME type to support receiving shared images from apps like WhatsApp.",
+            "status": "done",
+            "dependencies": [],
+            "details": "",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Verify Build and Dependency Resolution",
+            "description": "Build the project and ensure all dependencies resolve successfully. Confirm the app launches to a blank activity and the manifest changes are present.",
+            "status": "done",
+            "dependencies": [],
+            "details": "",
+            "testStrategy": ""
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Implement WhatsApp Share Intent Handler",
+        "description": "The app now receives images shared from WhatsApp and other apps via Intent.ACTION_SEND, supports gallery import, displays images, and provides an elderly-friendly UI with robust permission and intent handling.",
+        "status": "done",
+        "dependencies": [
+          1
+        ],
+        "priority": "high",
+        "details": "Implementation includes:\n- Registered intent filter for ACTION_SEND with image/* MIME types in AndroidManifest.xml.\n- Configured FileProvider for secure URI access and proper file paths.\n- MainActivity rewritten to handle incoming intents (including onNewIntent), extract image URIs, manage runtime permissions (READ_EXTERNAL_STORAGE), and pass images to the import pipeline.\n- Images are copied to the app's cache directory for secure access and displayed in the main ImageView.\n- Added large, elderly-friendly buttons for 'Import from Gallery' and 'Next', a status text for app state, and an ImageView for displaying selected documents.\n- Custom content_main.xml layout and all necessary string resources included.\n- Gallery import flow allows users to import images from the device gallery with permission handling.\n\nAll requirements for WhatsApp and gallery image sharing, secure URI access, and user-friendly display are complete.",
+        "testStrategy": "Tested by sharing images from WhatsApp and other apps to the app, and by importing images from the gallery. Verified that images are received, securely cached, and displayed in the main ImageView. Confirmed UI accessibility and proper permission handling.",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Implement Gallery Image Import Flow",
+        "description": "Allow users to import images from the device gallery as the only input method (no camera).",
+        "details": "On app launch, immediately trigger an ACTION_PICK intent for images. Handle the result in onActivityResult/onActivityResultLauncher. Validate image URI and pass to the next processing step.",
+        "testStrategy": "Launch the app and verify the gallery picker appears. Select an image and confirm it is loaded.",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Integrate ML Kit Document Scanner for Auto Edge Detection and Cropping",
+        "description": "Integrate the Google ML Kit Document Scanner API to enable automatic document edge detection and cropping for imported images. The foundation is complete: dependencies, configuration, and UI wiring are in place. The next step is to implement the actual scanner launch and result handling using the Activity Result API.",
+        "status": "done",
+        "dependencies": [
+          2,
+          3
+        ],
+        "priority": "high",
+        "details": "The project includes ML Kit Document Scanner dependencies (com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1), and GmsDocumentScannerOptions is configured for full scanner mode, gallery import, single page limit, and JPEG/PDF result formats. The GmsDocumentScanner client is initialized and the UI is wired to launch the scanner from the Next button. FileProvider and storage structure are ready. To complete: implement scanner launch using getStartScanIntent(), handle the Activity Result API callback, and extract the cropped image and detected corners from the result. Ensure robust error handling and user feedback for scan failures or cancellations.",
+        "testStrategy": "Import an image and verify that the document is auto-detected and cropped using the ML Kit scanner. Test the full scan flow: launch scanner, scan a document, and receive the cropped image and detected corners. Validate on various document types and edge cases (e.g., low contrast, skewed documents). Confirm that both JPEG and PDF outputs are handled and saved correctly. Ensure graceful handling of scan cancellation or errors.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add ML Kit Document Scanner dependencies and configure scanner options",
+            "description": "Add com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1 to the project. Configure GmsDocumentScannerOptions for full scanner mode, gallery import, single page limit, and JPEG/PDF result formats.",
+            "status": "done",
+            "dependencies": [],
+            "details": "",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Initialize GmsDocumentScanner client and set up UI trigger",
+            "description": "Initialize the GmsDocumentScanner client with the configured options. Wire up the Next button to trigger the scanner launch workflow.",
+            "status": "done",
+            "dependencies": [],
+            "details": "",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Set up file storage and FileProvider for scanned images",
+            "description": "Create a directory for scanned images and configure FileProvider paths for secure file access.",
+            "status": "done",
+            "dependencies": [],
+            "details": "",
+            "testStrategy": ""
+          },
+          {
+            "id": 4,
+            "title": "Implement scanner launch and result handling with Activity Result API",
+            "description": "Replace the placeholder scanner launch with actual implementation: use getStartScanIntent() to obtain the IntentSender, launch the scanner using the Activity Result API, and handle the result callback. Extract the cropped image URI, detected corners, and PDF (if available) from the result. Provide user feedback for scan success, cancellation, or errors.",
+            "status": "done",
+            "dependencies": [],
+            "details": "",
+            "testStrategy": ""
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Implement Manual Corner Adjustment UI",
+        "description": "Allow users to manually adjust detected document corners after auto-crop for improved accuracy.",
+        "details": "Display the cropped image with overlayed draggable corner handles. Use a custom View or Canvas overlay. Update the crop region in real time as corners are moved. Use touch listeners for drag events.",
+        "testStrategy": "Test with skewed/poor-quality images. Verify that users can adjust all corners and the crop updates accordingly.",
+        "priority": "high",
+        "dependencies": [
+          4
+        ],
+        "status": "done",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Render Cropped Image with Draggable Corner Handles",
+            "description": "Display the auto-cropped document image with overlayed draggable handles at each detected corner using a custom View or Canvas overlay.",
+            "dependencies": [],
+            "details": "Implement a custom View or Canvas overlay that draws the cropped image and renders four visible corner handles at the detected document corners. Ensure handles are visually distinct and accessible, with sufficient contrast and touch target size. The overlay should be layered above the image and initialized with the current crop region.\n<info added on 2025-09-02T05:10:58.724Z>\n✅ Subtask 5.1 COMPLETED - Custom Corner Adjustment View\n\nWhat was implemented:\n- CornerAdjustmentView: Custom view with draggable corner handles\n- Touch Handling: Full touch event handling for corner dragging\n- Visual Feedback: Red corner handles with white borders, green crop lines, semi-transparent crop area\n- Corner Labels: TL, TR, BR, BL labels for easy identification\n- Constraints: Movement constrained within image bounds with minimum crop size\n- Coordinate System: Handles both pixel and relative positioning\n\nTechnical Features:\n- Corner Management: 4 draggable corner points (top-left, top-right, bottom-right, bottom-left)\n- Touch Detection: 50px touch slop for easy corner selection\n- Real-time Updates: Immediate visual feedback during corner movement\n- Bounds Checking: Prevents corners from going outside image boundaries\n- Position Conversion: Converts between relative (0.0-1.0) and absolute pixel coordinates\n\nBuild Status: SUCCESSFUL\nNext: Subtask 5.2 - Touch Interaction Implementation\n</info added on 2025-09-02T05:10:58.724Z>",
+            "status": "done",
+            "testStrategy": "Verify that the cropped image and all four corner handles are rendered correctly on various device sizes and orientations."
+          },
+          {
+            "id": 2,
+            "title": "Implement Touch Interaction for Corner Handle Dragging",
+            "description": "Enable users to drag each corner handle to adjust the crop region, updating the handle position in real time as the user moves their finger.",
+            "dependencies": [
+              "5.1"
+            ],
+            "details": "Attach touch listeners to the overlay to detect when a user presses and drags a handle. Track which handle is being moved and update its position as the finger moves. Provide immediate visual feedback by redrawing the handle and crop outline in real time. Ensure only one handle can be dragged at a time and handle multi-touch edge cases gracefully.\n<info added on 2025-09-02T05:11:18.765Z>\n✅ Subtask 5.2 COMPLETED - Touch Interaction Implementation\n\nWhat was implemented:\n- Touch Event Handling: Complete onTouchEvent implementation in CornerAdjustmentView\n- Corner Selection: Touch detection with 50px slop for easy corner selection\n- Drag Tracking: Real-time corner movement tracking during touch events\n- Single Touch: Only one corner can be dragged at a time\n- Bounds Constraint: Movement constrained within image boundaries\n\nTechnical Implementation:\n- ACTION_DOWN: Detects which corner was touched and selects it for dragging\n- ACTION_MOVE: Updates corner position with real-time visual feedback\n- ACTION_UP: Releases corner selection\n- Touch Detection: Uses distance calculation to identify touched corner\n- Movement Constraints: Prevents corners from going outside image bounds\n\nFeatures:\n- Smooth Dragging: Immediate visual feedback during corner movement\n- Boundary Checking: Corners stay within valid image area\n- Touch Optimization: Efficient touch event processing\n- User Experience: Intuitive corner dragging with visual feedback\n\nBuild Status: SUCCESSFUL\nNext: Subtask 5.3 - Real-time Crop Region Updates\n</info added on 2025-09-02T05:11:18.765Z>",
+            "status": "done",
+            "testStrategy": "Test dragging each handle individually and verify that the handle follows the finger smoothly. Confirm that only one handle moves at a time and that accidental multi-touch does not cause erratic behavior."
+          },
+          {
+            "id": 3,
+            "title": "Update and Apply Crop Region in Real Time",
+            "description": "Continuously update the crop region as handles are moved and apply the new crop to the underlying image for live preview.",
+            "dependencies": [
+              "5.2"
+            ],
+            "details": "On each handle movement, recalculate the crop quadrilateral and update the overlay to reflect the new region. Optionally, update a preview of the cropped image in real time or after the drag ends. Ensure the crop region remains valid (e.g., no self-intersecting quadrilaterals) and provide visual cues if the region becomes invalid.\n<info added on 2025-09-02T05:11:33.783Z>\n✅ Subtask 5.3 COMPLETED - Real-time Crop Region Updates\n\nWhat was implemented:\n- Live Visual Updates: Immediate redraw of crop region during corner movement\n- Crop Area Rendering: Semi-transparent green overlay showing selected crop area\n- Crop Lines: Green lines connecting corners to show document boundaries\n- Real-time Feedback: invalidate() calls ensure immediate visual updates\n- Coordinate Management: Automatic conversion between pixel and relative coordinates\n\nTechnical Implementation:\n- Canvas Drawing: Custom onDraw method with Path-based crop area\n- Dynamic Updates: invalidate() triggers redraw on every corner movement\n- Visual Elements:\n  - Semi-transparent green crop area fill\n  - Green crop boundary lines\n  - Red corner handles with white borders\n  - Corner labels (TL, TR, BR, BL)\n- Position Tracking: Maintains both absolute and relative coordinate systems\n\nFeatures:\n- Live Preview: See crop changes in real-time as you drag corners\n- Visual Clarity: Clear distinction between crop area and image\n- Coordinate Access: getCornerPositions() provides current crop coordinates\n- Reset Functionality: resetToDefault() restores original corner positions\n\nBuild Status: ✅ SUCCESSFUL\nNext: Complete Task 5 - Manual Corner Adjustment UI\n</info added on 2025-09-02T05:11:33.783Z>",
+            "status": "done",
+            "testStrategy": "Move handles to various positions, including extreme and invalid configurations. Verify that the crop region updates live, the preview reflects changes, and invalid regions are handled gracefully."
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Design and Implement Elderly-Friendly Minimal UI",
+        "description": "Create a step-by-step, large-button UI with clear labels and minimal distractions, optimized for elderly users.",
+        "details": "Use Material Design 3 (M3) components with increased touch targets (min 48dp). Remove home screen; app opens directly to gallery picker. Use a guided flow: Import → Auto-Crop → Adjust Edges → A4 Placement → Export/Share. Ensure high contrast and readable fonts.",
+        "testStrategy": "Conduct usability tests with elderly users. Validate button size, label clarity, and step-by-step flow.",
+        "priority": "high",
+        "dependencies": [
+          3,
+          5
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Implement A4 Canvas Generator and Placement Layer",
+        "description": "After cropping, display the document on a white A4 canvas, allowing free placement, scaling, and rotation.",
+        "details": "Create a custom View representing an A4 canvas (aspect ratio 1:1.414). Allow the user to drag, pinch-to-zoom, and rotate the cropped image. Add white margin padding. Store placement data (x, y, scale, rotation) in the Document Model.",
+        "testStrategy": "Verify that users can freely move, resize, and rotate the document. Check that placement is intuitive and persists.",
+        "priority": "high",
+        "dependencies": [
+          5,
+          6
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Implement PDF Export Using Android PdfDocument API",
+        "description": "Generate a single-page PDF from the A4 canvas with the placed document using Android's PdfDocument API.",
+        "details": "Render the A4 canvas (with placed image) to a Bitmap, then draw it onto a PdfDocument page of A4 size (595x842pt at 72dpi). Save the PDF to a temporary file. Prepare for future multi-page support.",
+        "testStrategy": "Export a PDF and verify correct layout, margins, and image quality. Open the PDF in a viewer to confirm.",
+        "priority": "high",
+        "dependencies": [
+          7
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 9,
+        "title": "Integrate Android Share Sheet for PDF Sharing",
+        "description": "Allow users to share the generated PDF via Android's Share Sheet (WhatsApp, email, cloud, etc.), with optional local save.",
+        "details": "Use Intent.ACTION_SEND with MIME type application/pdf. Attach the PDF file URI using FileProvider. Only save locally if the user explicitly chooses to do so.",
+        "testStrategy": "Share a PDF to WhatsApp, email, and Google Drive. Verify the file is received and opens correctly.",
+        "priority": "high",
+        "dependencies": [
+          8
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Implement Document and Enhancement Config Data Models",
+        "description": "Define and persist the Document Model and Enhancement Config Model as specified in the PRD.",
+        "details": "Create Kotlin data classes for Document and EnhancementConfig. Use Room or simple file storage for persistence. Ensure all fields (id, source, createdAt, enhancementApplied, canvasPlacement, pdfPath, status) are correctly managed.",
+        "testStrategy": "Create, update, and retrieve document records. Validate data integrity and correct field values.",
+        "priority": "medium",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 11,
+        "title": "Implement Step-by-Step Guided Workflow Logic",
+        "description": "Enforce the strict MVP workflow: Import → Auto Crop → Adjust Edges → A4 Placement → Export/Share.",
+        "details": "Use a state machine or navigation controller to manage transitions between steps. Disable skipping steps. Show progress indicators and clear 'Next'/'Back' actions.",
+        "testStrategy": "Attempt to skip steps or go out of order. Verify the workflow enforces the correct sequence.",
+        "priority": "medium",
+        "dependencies": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 12,
+        "title": "Implement Error Handling and User Guidance",
+        "description": "Provide clear error messages and guidance for common issues (e.g., failed edge detection, invalid images, sharing errors).",
+        "details": "Display dialogs or snackbars for errors. Offer retry options. For ML Kit failures, prompt manual adjustment. Log errors for debugging.",
+        "testStrategy": "Simulate errors (bad images, permission denial, sharing failures) and verify user is guided appropriately.",
+        "priority": "medium",
+        "dependencies": [
+          4,
+          5,
+          9
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 13,
+        "title": "Prepare for Future Enhancements (OpenCV, iText, Multi-Page)",
+        "description": "Structure code and interfaces to allow easy integration of OpenCV for image enhancement, iText for advanced PDFs, and multi-page support in later phases.",
+        "details": "Abstract image processing and PDF export logic. Use interfaces or sealed classes for enhancement steps. Add TODOs and stubs for Phase 2+ features.",
+        "testStrategy": "Review code for modularity and extensibility. Attempt to add a stub enhancement and verify integration.",
+        "priority": "medium",
+        "dependencies": [
+          8,
+          10
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 14,
+        "title": "Optimize Performance for Low-End Devices",
+        "description": "Ensure the app runs smoothly on devices with limited resources, especially during image processing and PDF export.",
+        "details": "Profile memory and CPU usage. Downscale images where possible. Use background threads (Kotlin coroutines) for heavy tasks. Avoid blocking the UI thread.",
+        "testStrategy": "Test on low-end devices/emulators. Monitor for ANRs, crashes, or slowdowns during all steps.",
+        "priority": "medium",
+        "dependencies": [
+          4,
+          8
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 15,
+        "title": "Comprehensive End-to-End Testing and Accessibility Review",
+        "description": "Perform full workflow testing and ensure accessibility compliance (large touch targets, readable text, TalkBack support).",
+        "details": "Write instrumented UI tests for the entire workflow. Use accessibility scanner tools to check for issues. Validate with real users if possible.",
+        "testStrategy": "Run automated and manual tests covering all user flows and accessibility requirements.",
+        "priority": "medium",
+        "dependencies": [
+          6,
+          9,
+          11,
+          14
+        ],
+        "status": "pending",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2025-09-02T03:47:25.915Z",
+      "updated": "2025-09-02T05:11:39.537Z",
+      "description": "Tasks for master context"
+    }
+  }
+}
